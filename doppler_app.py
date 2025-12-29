@@ -6,9 +6,8 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QPainter, QLinearGradient
 
-C = 299_792_458  # m/s
+C = 299_792_458
 
-# Преобразование длины волны в RGB (приближенно для видимого спектра)
 def wavelength_to_rgb(wavelength):
     if 380 <= wavelength < 440:
         R = -(wavelength - 440) / (440 - 380)
@@ -38,7 +37,6 @@ def wavelength_to_rgb(wavelength):
         R = G = B = 0
     return int(R*255), int(G*255), int(B*255)
 
-# Расчёт доплеровской скорости
 def doppler_velocity(l0, l1):
     ratio = (l1 / l0) ** 2
     return C * (1 - ratio) / (1 + ratio)
@@ -50,14 +48,13 @@ class SpectrumStrip(QWidget):
     def __init__(self):
         super().__init__()
         self.setFixedHeight(24)
-        self._wavelength = 700  # default
+        self._wavelength = 700
         self.parent_selector = None
 
     def paintEvent(self, _):
         painter = QPainter(self)
         grad = QLinearGradient(0, 0, self.width(), 0)
 
-        # ключевые цвета спектра
         spectrum = [
             (380, QColor(*wavelength_to_rgb(380))),
             (450, QColor(*wavelength_to_rgb(450))),
@@ -73,7 +70,6 @@ class SpectrumStrip(QWidget):
 
         painter.fillRect(self.rect(), grad)
 
-        # рисуем маркер
         x = int((self._wavelength - 380) / (700 - 380) * self.width())
         painter.setPen(Qt.black)
         painter.drawLine(x, 0, x, self.height())
@@ -246,3 +242,4 @@ if __name__ == "__main__":
     w = DopplerApp()
     w.show()
     sys.exit(app.exec())
+
